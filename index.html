@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAA x SPKA - Month 2 Review</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0c;
+    --fg: #e8e6e1;
+    --dim: #6b6964;
+    --accent: #c4ff54;
+    --accent2: #ff6b4a;
+    --slide-gap: 0;
+  }
+
+  html {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .slide {
+    min-height: 100vh;
+    min-height: 100dvh;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide-inner {
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .slide.visible .slide-inner {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* slide counter */
+  .slide-num {
+    position: absolute;
+    bottom: 2rem;
+    right: 2rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--dim);
+    letter-spacing: 0.15em;
+  }
+
+  /* scroll hint */
+  .scroll-hint {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--dim);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.3; }
+    50% { opacity: 1; }
+  }
+
+  /* ---- SLIDE 1: TITLE ---- */
+  .s1 { justify-content: center; align-items: center; text-align: center; }
+  .s1 .collab {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(0.65rem, 1.5vw, 0.8rem);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 1.5rem;
+  }
+  .s1 h1 {
+    font-weight: 700;
+    font-size: clamp(2.2rem, 7vw, 4.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+  .s1 h1 span { color: var(--accent); }
+  .s1 .sub {
+    margin-top: 1.2rem;
+    font-size: clamp(0.85rem, 2vw, 1.1rem);
+    color: var(--dim);
+    font-weight: 400;
+  }
+  .s1 .line {
+    width: 48px;
+    height: 2px;
+    background: var(--accent);
+    margin: 1.5rem auto 0;
+    opacity: 0;
+    animation: lineIn 1s 0.8s ease forwards;
+  }
+  @keyframes lineIn { to { opacity: 1; width: 80px; } }
+
+  /* ---- SLIDE 2: M1 vs M2 DELTA ---- */
+  .delta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .delta-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 1.2rem;
+  }
+  .delta-label {
+    font-size: 0.7rem;
+    color: var(--dim);
+    margin-bottom: 0.6rem;
+  }
+  .delta-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+  }
+  .delta-prev { color: var(--dim); font-size: 0.85rem; }
+  .delta-arrow { color: var(--dim); font-size: 0.75rem; }
+  .delta-curr { color: var(--fg); }
+  .delta-curr.green { color: var(--accent); }
+  .delta-curr.warn { color: var(--accent2); }
+  .delta-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+  }
+  .delta-tag.positive { color: var(--accent); }
+  .delta-tag.neutral { color: var(--dim); }
+  .delta-tag.negative { color: var(--accent2); }
+
+  /* ---- SLIDE 2: CURRENT NUMBERS ---- */
+  .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .s2 h2 {
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 600;
+    margin-bottom: 2rem;
+    line-height: 1.2;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .metric {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 1.2rem;
+  }
+  .metric .val {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(1.4rem, 3vw, 1.8rem);
+    font-weight: 700;
+    color: var(--fg);
+  }
+  .metric .val.warn { color: var(--accent2); }
+  .metric .meta {
+    font-size: 0.75rem;
+    color: var(--dim);
+    margin-top: 0.3rem;
+  }
+  .note {
+    font-size: 0.85rem;
+    color: var(--dim);
+    line-height: 1.7;
+    border-left: 2px solid var(--accent2);
+    padding-left: 1rem;
+  }
+
+  /* ---- SLIDE 3: PROBLEM ---- */
+  .s3 h2 {
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+  }
+  .s3 .point {
+    padding: 0.8rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--fg);
+  }
+  .s3 .point:last-child { border-bottom: none; }
+  .s3 .point strong { color: var(--accent); font-weight: 600; }
+  .s3 .point em { color: var(--accent2); font-style: normal; font-weight: 600; }
+
+  /* ---- SLIDE 4: PRODUCT COUNTER ---- */
+  .s4 h2 {
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+  }
+  .s4 .items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    margin-bottom: 2rem;
+  }
+  .s4 .item {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .s4 .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* ---- SLIDE 5: ASK ---- */
+  .s5 h2 {
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+  }
+  .s5 .ask-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .s5 .ask-item {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  .s5 .ask-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    padding-top: 0.15rem;
+    flex-shrink: 0;
+  }
+  .s5 .ask-text {
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  /* ---- SLIDE 6: PROJECTIONS ---- */
+  .s6 h2 {
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+  }
+  .proj-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  @media (max-width: 480px) { .proj-grid { grid-template-columns: 1fr; } }
+  .proj-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 1.2rem;
+  }
+  .proj-card .proj-label {
+    font-size: 0.7rem;
+    font-family: 'Space Mono', monospace;
+    color: var(--dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .proj-card .proj-val {
+    font-size: clamp(1.2rem, 3vw, 1.6rem);
+    font-weight: 700;
+  }
+  .proj-card .proj-val.green { color: var(--accent); }
+
+  /* ---- SLIDE 7: NEXT STEPS ---- */
+  .s7 h2 {
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+  }
+  .s7 .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .s7 .step {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .s7 .step-icon {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    padding-top: 0.2rem;
+    flex-shrink: 0;
+  }
+  .s7 .step-text {
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  .s7 .step-text .owner {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--dim);
+    margin-left: 0.4rem;
+  }
+
+  /* progress bar */
+  .progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    background: var(--accent);
+    width: 0%;
+    z-index: 100;
+    transition: width 0.3s ease;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<!-- SLIDE 1 - TITLE -->
+<section class="slide s1" id="s1">
+  <div class="slide-inner">
+    <div class="collab">Month 2 Review</div>
+    <h1>RAA <span>&times;</span> SPKA</h1>
+    <div class="sub">Month 2 Review & Scaling Plan</div>
+    <div class="line"></div>
+  </div>
+  <div class="scroll-hint">scroll</div>
+  <div class="slide-num">01 / 07</div>
+</section>
+
+<!-- SLIDE 2 - CURRENT NUMBERS -->
+<section class="slide s3b" id="s3">
+  <div class="slide-inner">
+    <div class="label">Current Performance</div>
+    <h2>Where we stand today</h2>
+    <div class="metrics">
+      <div class="metric">
+        <div class="val">$0.13</div>
+        <div class="meta">Cost per Install</div>
+      </div>
+      <div class="metric">
+        <div class="val">$0.40</div>
+        <div class="meta">Cost per Entry</div>
+      </div>
+      <div class="metric">
+        <div class="val warn">45%</div>
+        <div class="meta">Paid Activation Rate</div>
+      </div>
+      <div class="metric">
+        <div class="val">65%</div>
+        <div class="meta">App-wide Activation</div>
+      </div>
+    </div>
+    <div class="note">
+      Paid activation is 20pts below app-wide average - and ~15pts below the mobile gaming benchmark of ~60%. This gap is addressable through both geo mix and product improvements already in flight.
+    </div>
+  </div>
+  <div class="slide-num">02 / 07</div>
+</section>
+
+<!-- SLIDE 4 - GEO -->
+<section class="slide s4b" id="s4geo">
+  <div class="slide-inner">
+    <div class="label">Geo Mix</div>
+    <h2>India is efficient. It's not enough.</h2>
+    <div class="point">
+      India delivers $0.13 CPI - best in class volume. But ARPDAU in Tier 3 markets caps LTV before we can scale profitably.
+    </div>
+    <div class="point">
+      <strong>Recommendation:</strong> In Month 3, we test a dedicated Tier 2 cluster - Singapore, Ukraine, Uzbekistan - targeting 20% of spend. Better LTV ceiling at CPIs still under $0.40.
+    </div>
+    <div class="point">
+      We keep India as the volume engine while proving out higher-monetization geos in parallel. <strong>Localized creatives</strong> are a requirement for this to work - we'll scope that below.
+    </div>
+  </div>
+  <div class="slide-num">03 / 07</div>
+</section>
+
+<!-- SLIDE 5 - PRODUCT RESPONSE -->
+<section class="slide s4" id="s5prod">
+  <div class="slide-inner">
+    <div class="label">Product Updates</div>
+    <h2>Spekter is shipping - here's what matters for us</h2>
+    <div class="items">
+      <div class="item"><div class="dot"></div>Load time improvements - directly reduces cost per entry</div>
+      <div class="item"><div class="dot"></div>Early game character buffs - should improve first-session retention</div>
+      <div class="item"><div class="dot"></div>Education flow updates - targets new user confusion drop-off</div>
+      <div class="item"><div class="dot"></div>Install-to-first-session funnel fixes - closes the paid activation gap</div>
+    </div>
+    <div class="note">
+      These ship-side improvements address the product half of the activation gap. We need targeting and creative pulling in the same direction to close the remaining delta.
+    </div>
+  </div>
+  <div class="slide-num">04 / 07</div>
+</section>
+
+<!-- SLIDE 5 - THE ASK -->
+<section class="slide s5" id="s5">
+  <div class="slide-inner">
+    <div class="label">Discussion</div>
+    <h2>Agenda for today</h2>
+    <div class="ask-list">
+      <div class="ask-item">
+        <div class="ask-num">01</div>
+        <div class="ask-text">Geo mix iteration - path to Tier 2 markets</div>
+      </div>
+      <div class="ask-item">
+        <div class="ask-num">02</div>
+        <div class="ask-text">Top performing creatives and next creative plan</div>
+      </div>
+      <div class="ask-item">
+        <div class="ask-num">03</div>
+        <div class="ask-text">Localized creative - worth testing?</div>
+      </div>
+      <div class="ask-item">
+        <div class="ask-num">04</div>
+        <div class="ask-text">$15K scaling plan walkthrough</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">05 / 07</div>
+</section>
+
+<!-- SLIDE 7 - PROJECTIONS -->
+<section class="slide s6" id="s6">
+  <div class="slide-inner">
+    <div class="label">At Current Rates</div>
+    <h2>$15K spend projections</h2>
+    <div class="proj-grid">
+      <div class="proj-card">
+        <div class="proj-label">Monthly Installs</div>
+        <div class="proj-val green">~115K</div>
+      </div>
+      <div class="proj-card">
+        <div class="proj-label">Activated Users (45%)</div>
+        <div class="proj-val">~52K</div>
+      </div>
+      <div class="proj-card">
+        <div class="proj-label">Current ARPDAU</div>
+        <div class="proj-val warn">$0.02</div>
+      </div>
+      <div class="proj-card">
+        <div class="proj-label">Goal ARPDAU</div>
+        <div class="proj-val green">$0.15</div>
+      </div>
+    </div>
+    <div class="note">
+      Volume is there at $15K/mo. The ARPDAU gap closes through two levers: shift geo mix toward Tier 2 markets (higher monetization ceiling) and let product improvements lift early retention. Both are in motion.
+    </div>
+  </div>
+  <div class="slide-num">06 / 07</div>
+</section>
+
+<!-- SLIDE 8 - NEXT STEPS -->
+<section class="slide s7" id="s8next">
+  <div class="slide-inner">
+    <div class="label">Aligned Plan</div>
+    <h2>Next steps</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-icon">--></div>
+        <div class="step-text">RAA walks through scaling plan and top creatives <span class="owner">RAA</span></div>
+      </div>
+      <div class="step">
+        <div class="step-icon">--></div>
+        <div class="step-text">Test Tier 2 geo clusters together <span class="owner">SPKA + RAA</span></div>
+      </div>
+      <div class="step">
+        <div class="step-icon">--></div>
+        <div class="step-text">Evaluate localized creative tests <span class="owner">SPKA</span></div>
+      </div>
+      <div class="step">
+        <div class="step-icon">--></div>
+        <div class="step-text">Spekter ships product improvements <span class="owner">SPEKTER</span></div>
+      </div>
+      <div class="step">
+        <div class="step-icon">--></div>
+        <div class="step-text">Align on KPIs that weight monetization <span class="owner">ALL</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-num">07 / 07</div>
+</section>
+
+<script>
+  // Intersection observer for slide animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('.slide').forEach(s => observer.observe(s));
+
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement;
+    const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+    document.getElementById('progress').style.width = pct + '%';
+  });
+
+  // Hide scroll hint after first scroll
+  let hinted = false;
+  window.addEventListener('scroll', () => {
+    if (!hinted) {
+      hinted = true;
+      const hint = document.querySelector('.scroll-hint');
+      if (hint) hint.style.opacity = '0';
+    }
+  }, { once: true });
+</script>
+</body>
+</html>
